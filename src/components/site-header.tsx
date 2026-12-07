@@ -6,13 +6,10 @@ import { BRAND } from "@/lib/brand";
 import { langParams, useLang, useT } from "@/lib/i18n";
 
 const NAV = [
-  { to: "/{-$lang}", key: "home" },
   { to: "/{-$lang}/offres", key: "offers" },
   { to: "/{-$lang}/pays", key: "destinations" },
   { to: "/{-$lang}/employeurs", key: "employers" },
   { to: "/{-$lang}/evaluation", key: "assessment" },
-  { to: "/{-$lang}/a-propos", key: "about" },
-  { to: "/{-$lang}/contact", key: "contact" },
 ] as const;
 
 function LangSwitch({ className }: { className?: string }) {
@@ -69,7 +66,7 @@ export function SiteHeader() {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden items-center gap-5 xl:flex">
+        <nav className="hidden items-center gap-5 lg:flex">
           {NAV.map((item) => (
             <Link
               key={item.key}
@@ -77,7 +74,7 @@ export function SiteHeader() {
               params={params}
               className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
               activeProps={{ className: "text-foreground" }}
-              activeOptions={{ exact: item.key === "home" }}
+              
             >
               {t.nav[item.key]}
             </Link>
@@ -101,7 +98,7 @@ export function SiteHeader() {
           <Link
             to="/{-$lang}/consultation"
             params={params}
-            className="hidden h-9 items-center justify-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-elegant)] transition-transform hover:scale-[1.02] xl:inline-flex"
+            className="hidden h-9 items-center justify-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-elegant)] transition-transform hover:scale-[1.02] lg:inline-flex"
           >
             {t.nav.consultation}
           </Link>
@@ -112,7 +109,7 @@ export function SiteHeader() {
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? t.nav.closeMenu : t.nav.openMenu}
             aria-expanded={open}
-            className="grid h-9 w-9 place-items-center rounded-lg border border-border bg-background text-foreground transition-colors hover:bg-accent xl:hidden"
+            className="grid h-9 w-9 place-items-center rounded-lg border border-border bg-background text-foreground transition-colors hover:bg-accent lg:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -121,7 +118,7 @@ export function SiteHeader() {
 
       {/* Mobile drawer */}
       {open && (
-        <div className="absolute inset-x-0 top-full z-50 border-b border-border bg-background/95 backdrop-blur-md xl:hidden">
+        <div className="absolute inset-x-0 top-full z-50 border-b border-border bg-background/95 backdrop-blur-md lg:hidden">
           <nav className="mx-auto flex max-w-6xl flex-col px-6 py-4">
             {NAV.map((item) => (
               <Link
@@ -130,7 +127,7 @@ export function SiteHeader() {
                 params={params}
                 className="flex items-center border-b border-border/50 py-3.5 text-base font-medium text-muted-foreground transition-colors last:border-0 hover:text-foreground"
                 activeProps={{ className: "text-foreground" }}
-                activeOptions={{ exact: item.key === "home" }}
+                
               >
                 {t.nav[item.key]}
               </Link>
