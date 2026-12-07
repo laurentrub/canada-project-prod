@@ -69,11 +69,53 @@ function computeScore(data: Record<string, string>): number {
   return Math.min(score, 100);
 }
 
-function resultLabel(score: number): { label: string; color: string } {
-  if (score >= 70) return { label: "Profil solide, plusieurs voies possibles", color: "#15803d" };
-  if (score >= 45) return { label: "Profil intéressant, quelques points à renforcer", color: "#b45309" };
-  return { label: "Profil à consolider avant une demande", color: "#b91c1c" };
+function resultLabel(score: number, lang: Lang): { label: string; color: string } {
+  const en = lang === "en";
+  if (score >= 70)
+    return { label: en ? "Strong profile, several possible pathways" : "Profil solide, plusieurs voies possibles", color: "#15803d" };
+  if (score >= 45)
+    return { label: en ? "Promising profile, a few points to strengthen" : "Profil intéressant, quelques points à renforcer", color: "#b45309" };
+  return { label: en ? "Profile to strengthen before applying" : "Profil à consolider avant une demande", color: "#b91c1c" };
 }
+
+type Lang = "fr" | "en";
+
+// Les champs viennent d'un formulaire public : on les échappe avant de les insérer dans le HTML des emails.
+function esc(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+const RESULT_EMAIL = {
+  fr: {
+    subject: "Votre résultat d'évaluation — Expat Boost",
+    hello: (name: string) => `Merci, ${name} !`,
+    intro: "Votre dossier d'évaluation a bien été analysé. Voici un premier aperçu de votre admissibilité :",
+    scoreLabel: "Score d'admissibilité estimé",
+    next: "Un conseiller a identifié plusieurs pistes concrètes pour renforcer votre dossier. Réservez votre consultation personnalisée pour en discuter en détail :",
+    button: "Réserver ma consultation",
+    timezone: "Le créneau sera automatiquement affiché dans votre fuseau horaire local.",
+    jobs: "Vous pouvez aussi consulter nos offres d'emploi à l'étranger, gratuites pour les candidats :",
+    jobsLink: "Voir les offres",
+    footer: "Expat Boost — Offres d'emploi et mobilité internationale",
+  },
+  en: {
+    subject: "Your assessment result — Expat Boost",
+    hello: (name: string) => `Thank you, ${name}!`,
+    intro: "Your assessment has been reviewed. Here is a first overview of your eligibility:",
+    scoreLabel: "Estimated eligibility score",
+    next: "A consultant has identified several concrete ways to strengthen your profile. Book your personalised consultation to discuss them in detail:",
+    button: "Book my consultation",
+    timezone: "Time slots are automatically shown in your local time zone.",
+    jobs: "You can also browse our job offers abroad, free for candidates:",
+    jobsLink: "See job offers",
+    footer: "Expat Boost — Jobs and international mobility",
+  },
+} as const;
 
 function buildSuggestions(data: Record<string, string>): string[] {
   const suggestions: string[] = [];
@@ -115,7 +157,9 @@ function buildSuggestions(data: Record<string, string>): string[] {
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return res.status(405).end();
 
-  const data = req.body;
+  const data = req.body ?? {};
+  const lang: Lang = data.lang === "en" ? "en" : "fr";
+  const copy = RESULT_EMAIL[lang];
   const score = computeScore(data);
   const suggestions = buildSuggestions(data);
 
@@ -178,8 +222,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const programLabel = data.program || "Non précisé";
   const provinceLabel = data.province || "Non précisé";
-  const { label: resultText, color: resultColor } = resultLabel(score);
-  const bookingUrl = `https://expatboost.com/consultation?evaluation=${inserted.id}`;
+  const { label: resultText, color: resultColor } = resultLabel(score, lang);
+  const bookingUrl = `https://expatboost.com${lang === "en" ? "/en" : ""}/consultation?evaluation=${inserted.id}`;
+  const jobsUrl = `https://expatboost.com${lang === "en" ? "/en/jobs" : "/offres"}`;
 
   const { data: admins } = await supabase
     .from("team_members")
@@ -199,25 +244,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     resend.emails.send({
       from: "Expat Boost <hello@expatboost.com>",
       to: adminEmails.length > 0 ? adminEmails : "hello@expatboost.com",
-      subject: `Nouvelle évaluation — ${data.firstName} ${data.lastName} (score ${score}/100)`,
+      subject: `Nouvelle évaluation — ${esc(data.firstName)} ${esc(data.lastName)} (score ${score}/100)`,
       html: `
         <h2>Nouvelle évaluation d'admissibilité — score ${score}/100</h2>
         <table style="border-collapse:collapse;width:100%">
-          <tr><td style="padding:6px;font-weight:bold">Nom</td><td style="padding:6px">${data.firstName} ${data.lastName}</td></tr>
-          <tr><td style="padding:6px;font-weight:bold">Email</td><td style="padding:6px"><a href="mailto:${data.email}">${data.email}</a></td></tr>
-          <tr><td style="padding:6px;font-weight:bold">Nationalité</td><td style="padding:6px">${data.nationality}</td></tr>
-          <tr><td style="padding:6px;font-weight:bold">Pays de résidence</td><td style="padding:6px">${data.country}</td></tr>
-          <tr><td style="padding:6px;font-weight:bold">Naissance</td><td style="padding:6px">${data.birthYear}</td></tr>
-          <tr><td style="padding:6px;font-weight:bold">Études</td><td style="padding:6px">${data.education} — ${data.fieldOfStudy}</td></tr>
-          <tr><td style="padding:6px;font-weight:bold">Français</td><td style="padding:6px">${data.frenchLevel}${data.frenchTest ? ` (${data.frenchTest}${data.frenchScore ? ` — ${data.frenchScore}` : ""})` : ""}</td></tr>
-          <tr><td style="padding:6px;font-weight:bold">Anglais</td><td style="padding:6px">${data.englishLevel}${data.englishTest ? ` (${data.englishTest}${data.englishScore ? ` — ${data.englishScore}` : ""})` : ""}</td></tr>
-          <tr><td style="padding:6px;font-weight:bold">Expérience</td><td style="padding:6px">${data.experienceYears} — ${data.occupation}</td></tr>
-          <tr><td style="padding:6px;font-weight:bold">Programme visé</td><td style="padding:6px">${programLabel}</td></tr>
-          <tr><td style="padding:6px;font-weight:bold">Province souhaitée</td><td style="padding:6px">${provinceLabel}</td></tr>
-          <tr><td style="padding:6px;font-weight:bold">Délai</td><td style="padding:6px">${data.timeline}</td></tr>
-          <tr><td style="padding:6px;font-weight:bold">Budget démarches</td><td style="padding:6px">${data.budget}</td></tr>
-          <tr><td style="padding:6px;font-weight:bold">Offre d'emploi</td><td style="padding:6px">${data.jobOffer}</td></tr>
-          <tr><td style="padding:6px;font-weight:bold">Notes</td><td style="padding:6px">${data.notes || "—"}</td></tr>
+          <tr><td style="padding:6px;font-weight:bold">Nom</td><td style="padding:6px">${esc(data.firstName)} ${esc(data.lastName)}</td></tr>
+          <tr><td style="padding:6px;font-weight:bold">Email</td><td style="padding:6px"><a href="mailto:${esc(data.email)}">${esc(data.email)}</a></td></tr>
+          <tr><td style="padding:6px;font-weight:bold">Nationalité</td><td style="padding:6px">${esc(data.nationality)}</td></tr>
+          <tr><td style="padding:6px;font-weight:bold">Pays de résidence</td><td style="padding:6px">${esc(data.country)}</td></tr>
+          <tr><td style="padding:6px;font-weight:bold">Naissance</td><td style="padding:6px">${esc(data.birthYear)}</td></tr>
+          <tr><td style="padding:6px;font-weight:bold">Études</td><td style="padding:6px">${esc(data.education)} — ${esc(data.fieldOfStudy)}</td></tr>
+          <tr><td style="padding:6px;font-weight:bold">Français</td><td style="padding:6px">${esc(data.frenchLevel)}${data.frenchTest ? ` (${esc(data.frenchTest)}${data.frenchScore ? ` — ${esc(data.frenchScore)}` : ""})` : ""}</td></tr>
+          <tr><td style="padding:6px;font-weight:bold">Anglais</td><td style="padding:6px">${esc(data.englishLevel)}${data.englishTest ? ` (${esc(data.englishTest)}${data.englishScore ? ` — ${esc(data.englishScore)}` : ""})` : ""}</td></tr>
+          <tr><td style="padding:6px;font-weight:bold">Expérience</td><td style="padding:6px">${esc(data.experienceYears)} — ${esc(data.occupation)}</td></tr>
+          <tr><td style="padding:6px;font-weight:bold">Programme visé</td><td style="padding:6px">${esc(programLabel)}</td></tr>
+          <tr><td style="padding:6px;font-weight:bold">Province souhaitée</td><td style="padding:6px">${esc(provinceLabel)}</td></tr>
+          <tr><td style="padding:6px;font-weight:bold">Délai</td><td style="padding:6px">${esc(data.timeline)}</td></tr>
+          <tr><td style="padding:6px;font-weight:bold">Budget démarches</td><td style="padding:6px">${esc(data.budget)}</td></tr>
+          <tr><td style="padding:6px;font-weight:bold">Offre d'emploi</td><td style="padding:6px">${esc(data.jobOffer)}</td></tr>
+          <tr><td style="padding:6px;font-weight:bold">Langue</td><td style="padding:6px">${lang.toUpperCase()}</td></tr>
+          <tr><td style="padding:6px;font-weight:bold">Notes</td><td style="padding:6px">${esc(data.notes) || "—"}</td></tr>
         </table>
         ${suggestions.length > 0 ? `
           <p style="margin-top:16px;font-weight:bold">Pistes suggérées pour l'entretien</p>
@@ -228,25 +274,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     resend.emails.send({
       from: "Expat Boost <hello@expatboost.com>",
       to: data.email,
-      subject: "Votre résultat d'évaluation — Expat Boost",
+      subject: copy.subject,
       html: `
         <div style="font-family:sans-serif;max-width:560px;margin:0 auto;color:#111">
-          <h1 style="font-size:24px;font-weight:bold">Merci, ${data.firstName} !</h1>
-          <p>Votre dossier d'évaluation a bien été analysé. Voici un premier aperçu de votre admissibilité :</p>
+          <h1 style="font-size:24px;font-weight:bold">${copy.hello(esc(data.firstName))}</h1>
+          <p>${copy.intro}</p>
           <div style="background:#f3f4f6;border-radius:8px;padding:20px;margin:24px 0;text-align:center">
-            <p style="margin:0;font-size:13px;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em">Score d'admissibilité estimé</p>
+            <p style="margin:0;font-size:13px;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em">${copy.scoreLabel}</p>
             <p style="margin:8px 0 4px;font-size:36px;font-weight:800;color:${resultColor}">${score}/100</p>
             <p style="margin:0;font-weight:600;color:${resultColor}">${resultText}</p>
           </div>
-          <p>Un conseiller a identifié plusieurs pistes concrètes pour renforcer votre dossier. Réservez votre consultation personnalisée pour en discuter en détail :</p>
+          <p>${copy.next}</p>
           <p style="margin:24px 0;text-align:center">
             <a href="${bookingUrl}" style="display:inline-block;background:#c0392b;color:#fff;text-decoration:none;padding:14px 28px;border-radius:999px;font-weight:600">
-              Réserver ma consultation
+              ${copy.button}
             </a>
           </p>
-          <p style="font-size:13px;color:#6b7280">Le créneau sera automatiquement affiché dans votre fuseau horaire local.</p>
+          <p style="font-size:13px;color:#6b7280">${copy.timezone}</p>
+          <p style="font-size:14px">${copy.jobs} <a href="${jobsUrl}">${copy.jobsLink}</a></p>
           <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0" />
-          <p style="font-size:13px;color:#6b7280">Expat Boost — Cabinet conseil en immigration canadienne<br/><a href="https://expatboost.com">expatboost.com</a></p>
+          <p style="font-size:13px;color:#6b7280">${copy.footer}<br/><a href="https://expatboost.com">expatboost.com</a></p>
         </div>
       `,
     }),

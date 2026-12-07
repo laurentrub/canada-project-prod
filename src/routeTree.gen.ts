@@ -9,72 +9,37 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ReinitialiserMotDePasseRouteImport } from './routes/reinitialiser-mot-de-passe'
-import { Route as ProgrammesRouteImport } from './routes/programmes'
-import { Route as MotDePasseOublieRouteImport } from './routes/mot-de-passe-oublie'
-import { Route as MentionsLegalesRouteImport } from './routes/mentions-legales'
-import { Route as EvaluationRouteImport } from './routes/evaluation'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as ConsultationRouteImport } from './routes/consultation'
-import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
-import { Route as CguRouteImport } from './routes/cgu'
 import { Route as AdminLoginRouteImport } from './routes/admin-login'
 import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AProposRouteImport } from './routes/a-propos'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as Char123LangChar125RouteRouteImport } from './routes/{-$lang}/route'
+import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}/index'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as Char123LangChar125ReinitialiserMotDePasseRouteImport } from './routes/{-$lang}/reinitialiser-mot-de-passe'
+import { Route as Char123LangChar125ProgrammesRouteImport } from './routes/{-$lang}/programmes'
+import { Route as Char123LangChar125MotDePasseOublieRouteImport } from './routes/{-$lang}/mot-de-passe-oublie'
+import { Route as Char123LangChar125MentionsLegalesRouteImport } from './routes/{-$lang}/mentions-legales'
+import { Route as Char123LangChar125InscriptionRouteImport } from './routes/{-$lang}/inscription'
+import { Route as Char123LangChar125EvaluationRouteImport } from './routes/{-$lang}/evaluation'
+import { Route as Char123LangChar125EmployeursRouteImport } from './routes/{-$lang}/employeurs'
+import { Route as Char123LangChar125ContactRouteImport } from './routes/{-$lang}/contact'
+import { Route as Char123LangChar125ConsultationRouteImport } from './routes/{-$lang}/consultation'
+import { Route as Char123LangChar125ConnexionRouteImport } from './routes/{-$lang}/connexion'
+import { Route as Char123LangChar125ConfidentialiteRouteImport } from './routes/{-$lang}/confidentialite'
+import { Route as Char123LangChar125CompteRouteImport } from './routes/{-$lang}/compte'
+import { Route as Char123LangChar125CguRouteImport } from './routes/{-$lang}/cgu'
+import { Route as Char123LangChar125AProposRouteImport } from './routes/{-$lang}/a-propos'
 import { Route as AdminProfilRouteImport } from './routes/admin/profil'
 import { Route as AdminPaiementRouteImport } from './routes/admin/paiement'
 import { Route as AdminEvaluationsRouteImport } from './routes/admin/evaluations'
 import { Route as AdminEquipeRouteImport } from './routes/admin/equipe'
 import { Route as AdminContactsRouteImport } from './routes/admin/contacts'
 import { Route as AdminConsultationsRouteImport } from './routes/admin/consultations'
+import { Route as Char123LangChar125PaysIndexRouteImport } from './routes/{-$lang}/pays/index'
+import { Route as Char123LangChar125OffresIndexRouteImport } from './routes/{-$lang}/offres/index'
+import { Route as Char123LangChar125PaysCountrySlugRouteImport } from './routes/{-$lang}/pays/$countrySlug'
+import { Route as Char123LangChar125OffresOfferIdRouteImport } from './routes/{-$lang}/offres/$offerId'
+import { Route as Char123LangChar125OffresOfferIdPostulerRouteImport } from './routes/{-$lang}/offres/$offerId_/postuler'
 
-const ReinitialiserMotDePasseRoute = ReinitialiserMotDePasseRouteImport.update({
-  id: '/reinitialiser-mot-de-passe',
-  path: '/reinitialiser-mot-de-passe',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProgrammesRoute = ProgrammesRouteImport.update({
-  id: '/programmes',
-  path: '/programmes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MotDePasseOublieRoute = MotDePasseOublieRouteImport.update({
-  id: '/mot-de-passe-oublie',
-  path: '/mot-de-passe-oublie',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MentionsLegalesRoute = MentionsLegalesRouteImport.update({
-  id: '/mentions-legales',
-  path: '/mentions-legales',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EvaluationRoute = EvaluationRouteImport.update({
-  id: '/evaluation',
-  path: '/evaluation',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ConsultationRoute = ConsultationRouteImport.update({
-  id: '/consultation',
-  path: '/consultation',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
-  id: '/confidentialite',
-  path: '/confidentialite',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CguRoute = CguRouteImport.update({
-  id: '/cgu',
-  path: '/cgu',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/admin-login',
   path: '/admin-login',
@@ -85,21 +50,104 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AProposRoute = AProposRouteImport.update({
-  id: '/a-propos',
-  path: '/a-propos',
+const Char123LangChar125RouteRoute = Char123LangChar125RouteRouteImport.update({
+  id: '/{-$lang}',
+  path: '/{-$lang}',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
+const Char123LangChar125IndexRoute = Char123LangChar125IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => Char123LangChar125RouteRoute,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const Char123LangChar125ReinitialiserMotDePasseRoute =
+  Char123LangChar125ReinitialiserMotDePasseRouteImport.update({
+    id: '/reinitialiser-mot-de-passe',
+    path: '/reinitialiser-mot-de-passe',
+    getParentRoute: () => Char123LangChar125RouteRoute,
+  } as any)
+const Char123LangChar125ProgrammesRoute =
+  Char123LangChar125ProgrammesRouteImport.update({
+    id: '/programmes',
+    path: '/programmes',
+    getParentRoute: () => Char123LangChar125RouteRoute,
+  } as any)
+const Char123LangChar125MotDePasseOublieRoute =
+  Char123LangChar125MotDePasseOublieRouteImport.update({
+    id: '/mot-de-passe-oublie',
+    path: '/mot-de-passe-oublie',
+    getParentRoute: () => Char123LangChar125RouteRoute,
+  } as any)
+const Char123LangChar125MentionsLegalesRoute =
+  Char123LangChar125MentionsLegalesRouteImport.update({
+    id: '/mentions-legales',
+    path: '/mentions-legales',
+    getParentRoute: () => Char123LangChar125RouteRoute,
+  } as any)
+const Char123LangChar125InscriptionRoute =
+  Char123LangChar125InscriptionRouteImport.update({
+    id: '/inscription',
+    path: '/inscription',
+    getParentRoute: () => Char123LangChar125RouteRoute,
+  } as any)
+const Char123LangChar125EvaluationRoute =
+  Char123LangChar125EvaluationRouteImport.update({
+    id: '/evaluation',
+    path: '/evaluation',
+    getParentRoute: () => Char123LangChar125RouteRoute,
+  } as any)
+const Char123LangChar125EmployeursRoute =
+  Char123LangChar125EmployeursRouteImport.update({
+    id: '/employeurs',
+    path: '/employeurs',
+    getParentRoute: () => Char123LangChar125RouteRoute,
+  } as any)
+const Char123LangChar125ContactRoute =
+  Char123LangChar125ContactRouteImport.update({
+    id: '/contact',
+    path: '/contact',
+    getParentRoute: () => Char123LangChar125RouteRoute,
+  } as any)
+const Char123LangChar125ConsultationRoute =
+  Char123LangChar125ConsultationRouteImport.update({
+    id: '/consultation',
+    path: '/consultation',
+    getParentRoute: () => Char123LangChar125RouteRoute,
+  } as any)
+const Char123LangChar125ConnexionRoute =
+  Char123LangChar125ConnexionRouteImport.update({
+    id: '/connexion',
+    path: '/connexion',
+    getParentRoute: () => Char123LangChar125RouteRoute,
+  } as any)
+const Char123LangChar125ConfidentialiteRoute =
+  Char123LangChar125ConfidentialiteRouteImport.update({
+    id: '/confidentialite',
+    path: '/confidentialite',
+    getParentRoute: () => Char123LangChar125RouteRoute,
+  } as any)
+const Char123LangChar125CompteRoute =
+  Char123LangChar125CompteRouteImport.update({
+    id: '/compte',
+    path: '/compte',
+    getParentRoute: () => Char123LangChar125RouteRoute,
+  } as any)
+const Char123LangChar125CguRoute = Char123LangChar125CguRouteImport.update({
+  id: '/cgu',
+  path: '/cgu',
+  getParentRoute: () => Char123LangChar125RouteRoute,
+} as any)
+const Char123LangChar125AProposRoute =
+  Char123LangChar125AProposRouteImport.update({
+    id: '/a-propos',
+    path: '/a-propos',
+    getParentRoute: () => Char123LangChar125RouteRoute,
+  } as any)
 const AdminProfilRoute = AdminProfilRouteImport.update({
   id: '/profil',
   path: '/profil',
@@ -130,222 +178,237 @@ const AdminConsultationsRoute = AdminConsultationsRouteImport.update({
   path: '/consultations',
   getParentRoute: () => AdminRoute,
 } as any)
+const Char123LangChar125PaysIndexRoute =
+  Char123LangChar125PaysIndexRouteImport.update({
+    id: '/pays/',
+    path: '/pays/',
+    getParentRoute: () => Char123LangChar125RouteRoute,
+  } as any)
+const Char123LangChar125OffresIndexRoute =
+  Char123LangChar125OffresIndexRouteImport.update({
+    id: '/offres/',
+    path: '/offres/',
+    getParentRoute: () => Char123LangChar125RouteRoute,
+  } as any)
+const Char123LangChar125PaysCountrySlugRoute =
+  Char123LangChar125PaysCountrySlugRouteImport.update({
+    id: '/pays/$countrySlug',
+    path: '/pays/$countrySlug',
+    getParentRoute: () => Char123LangChar125RouteRoute,
+  } as any)
+const Char123LangChar125OffresOfferIdRoute =
+  Char123LangChar125OffresOfferIdRouteImport.update({
+    id: '/offres/$offerId',
+    path: '/offres/$offerId',
+    getParentRoute: () => Char123LangChar125RouteRoute,
+  } as any)
+const Char123LangChar125OffresOfferIdPostulerRoute =
+  Char123LangChar125OffresOfferIdPostulerRouteImport.update({
+    id: '/offres/$offerId_/postuler',
+    path: '/offres/$offerId/postuler',
+    getParentRoute: () => Char123LangChar125RouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/a-propos': typeof AProposRoute
+  '/{-$lang}': typeof Char123LangChar125RouteRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
   '/admin-login': typeof AdminLoginRoute
-  '/cgu': typeof CguRoute
-  '/confidentialite': typeof ConfidentialiteRoute
-  '/consultation': typeof ConsultationRoute
-  '/contact': typeof ContactRoute
-  '/evaluation': typeof EvaluationRoute
-  '/mentions-legales': typeof MentionsLegalesRoute
-  '/mot-de-passe-oublie': typeof MotDePasseOublieRoute
-  '/programmes': typeof ProgrammesRoute
-  '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
   '/admin/consultations': typeof AdminConsultationsRoute
   '/admin/contacts': typeof AdminContactsRoute
   '/admin/equipe': typeof AdminEquipeRoute
   '/admin/evaluations': typeof AdminEvaluationsRoute
   '/admin/paiement': typeof AdminPaiementRoute
   '/admin/profil': typeof AdminProfilRoute
+  '/{-$lang}/a-propos': typeof Char123LangChar125AProposRoute
+  '/{-$lang}/cgu': typeof Char123LangChar125CguRoute
+  '/{-$lang}/compte': typeof Char123LangChar125CompteRoute
+  '/{-$lang}/confidentialite': typeof Char123LangChar125ConfidentialiteRoute
+  '/{-$lang}/connexion': typeof Char123LangChar125ConnexionRoute
+  '/{-$lang}/consultation': typeof Char123LangChar125ConsultationRoute
+  '/{-$lang}/contact': typeof Char123LangChar125ContactRoute
+  '/{-$lang}/employeurs': typeof Char123LangChar125EmployeursRoute
+  '/{-$lang}/evaluation': typeof Char123LangChar125EvaluationRoute
+  '/{-$lang}/inscription': typeof Char123LangChar125InscriptionRoute
+  '/{-$lang}/mentions-legales': typeof Char123LangChar125MentionsLegalesRoute
+  '/{-$lang}/mot-de-passe-oublie': typeof Char123LangChar125MotDePasseOublieRoute
+  '/{-$lang}/programmes': typeof Char123LangChar125ProgrammesRoute
+  '/{-$lang}/reinitialiser-mot-de-passe': typeof Char123LangChar125ReinitialiserMotDePasseRoute
   '/admin/': typeof AdminIndexRoute
+  '/{-$lang}/': typeof Char123LangChar125IndexRoute
+  '/{-$lang}/offres/$offerId': typeof Char123LangChar125OffresOfferIdRoute
+  '/{-$lang}/pays/$countrySlug': typeof Char123LangChar125PaysCountrySlugRoute
+  '/{-$lang}/offres/': typeof Char123LangChar125OffresIndexRoute
+  '/{-$lang}/pays/': typeof Char123LangChar125PaysIndexRoute
+  '/{-$lang}/offres/$offerId/postuler': typeof Char123LangChar125OffresOfferIdPostulerRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/a-propos': typeof AProposRoute
   '/admin-login': typeof AdminLoginRoute
-  '/cgu': typeof CguRoute
-  '/confidentialite': typeof ConfidentialiteRoute
-  '/consultation': typeof ConsultationRoute
-  '/contact': typeof ContactRoute
-  '/evaluation': typeof EvaluationRoute
-  '/mentions-legales': typeof MentionsLegalesRoute
-  '/mot-de-passe-oublie': typeof MotDePasseOublieRoute
-  '/programmes': typeof ProgrammesRoute
-  '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
   '/admin/consultations': typeof AdminConsultationsRoute
   '/admin/contacts': typeof AdminContactsRoute
   '/admin/equipe': typeof AdminEquipeRoute
   '/admin/evaluations': typeof AdminEvaluationsRoute
   '/admin/paiement': typeof AdminPaiementRoute
   '/admin/profil': typeof AdminProfilRoute
+  '/{-$lang}/a-propos': typeof Char123LangChar125AProposRoute
+  '/{-$lang}/cgu': typeof Char123LangChar125CguRoute
+  '/{-$lang}/compte': typeof Char123LangChar125CompteRoute
+  '/{-$lang}/confidentialite': typeof Char123LangChar125ConfidentialiteRoute
+  '/{-$lang}/connexion': typeof Char123LangChar125ConnexionRoute
+  '/{-$lang}/consultation': typeof Char123LangChar125ConsultationRoute
+  '/{-$lang}/contact': typeof Char123LangChar125ContactRoute
+  '/{-$lang}/employeurs': typeof Char123LangChar125EmployeursRoute
+  '/{-$lang}/evaluation': typeof Char123LangChar125EvaluationRoute
+  '/{-$lang}/inscription': typeof Char123LangChar125InscriptionRoute
+  '/{-$lang}/mentions-legales': typeof Char123LangChar125MentionsLegalesRoute
+  '/{-$lang}/mot-de-passe-oublie': typeof Char123LangChar125MotDePasseOublieRoute
+  '/{-$lang}/programmes': typeof Char123LangChar125ProgrammesRoute
+  '/{-$lang}/reinitialiser-mot-de-passe': typeof Char123LangChar125ReinitialiserMotDePasseRoute
   '/admin': typeof AdminIndexRoute
+  '/{-$lang}': typeof Char123LangChar125IndexRoute
+  '/{-$lang}/offres/$offerId': typeof Char123LangChar125OffresOfferIdRoute
+  '/{-$lang}/pays/$countrySlug': typeof Char123LangChar125PaysCountrySlugRoute
+  '/{-$lang}/offres': typeof Char123LangChar125OffresIndexRoute
+  '/{-$lang}/pays': typeof Char123LangChar125PaysIndexRoute
+  '/{-$lang}/offres/$offerId/postuler': typeof Char123LangChar125OffresOfferIdPostulerRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/a-propos': typeof AProposRoute
+  '/{-$lang}': typeof Char123LangChar125RouteRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
   '/admin-login': typeof AdminLoginRoute
-  '/cgu': typeof CguRoute
-  '/confidentialite': typeof ConfidentialiteRoute
-  '/consultation': typeof ConsultationRoute
-  '/contact': typeof ContactRoute
-  '/evaluation': typeof EvaluationRoute
-  '/mentions-legales': typeof MentionsLegalesRoute
-  '/mot-de-passe-oublie': typeof MotDePasseOublieRoute
-  '/programmes': typeof ProgrammesRoute
-  '/reinitialiser-mot-de-passe': typeof ReinitialiserMotDePasseRoute
   '/admin/consultations': typeof AdminConsultationsRoute
   '/admin/contacts': typeof AdminContactsRoute
   '/admin/equipe': typeof AdminEquipeRoute
   '/admin/evaluations': typeof AdminEvaluationsRoute
   '/admin/paiement': typeof AdminPaiementRoute
   '/admin/profil': typeof AdminProfilRoute
+  '/{-$lang}/a-propos': typeof Char123LangChar125AProposRoute
+  '/{-$lang}/cgu': typeof Char123LangChar125CguRoute
+  '/{-$lang}/compte': typeof Char123LangChar125CompteRoute
+  '/{-$lang}/confidentialite': typeof Char123LangChar125ConfidentialiteRoute
+  '/{-$lang}/connexion': typeof Char123LangChar125ConnexionRoute
+  '/{-$lang}/consultation': typeof Char123LangChar125ConsultationRoute
+  '/{-$lang}/contact': typeof Char123LangChar125ContactRoute
+  '/{-$lang}/employeurs': typeof Char123LangChar125EmployeursRoute
+  '/{-$lang}/evaluation': typeof Char123LangChar125EvaluationRoute
+  '/{-$lang}/inscription': typeof Char123LangChar125InscriptionRoute
+  '/{-$lang}/mentions-legales': typeof Char123LangChar125MentionsLegalesRoute
+  '/{-$lang}/mot-de-passe-oublie': typeof Char123LangChar125MotDePasseOublieRoute
+  '/{-$lang}/programmes': typeof Char123LangChar125ProgrammesRoute
+  '/{-$lang}/reinitialiser-mot-de-passe': typeof Char123LangChar125ReinitialiserMotDePasseRoute
   '/admin/': typeof AdminIndexRoute
+  '/{-$lang}/': typeof Char123LangChar125IndexRoute
+  '/{-$lang}/offres/$offerId': typeof Char123LangChar125OffresOfferIdRoute
+  '/{-$lang}/pays/$countrySlug': typeof Char123LangChar125PaysCountrySlugRoute
+  '/{-$lang}/offres/': typeof Char123LangChar125OffresIndexRoute
+  '/{-$lang}/pays/': typeof Char123LangChar125PaysIndexRoute
+  '/{-$lang}/offres/$offerId_/postuler': typeof Char123LangChar125OffresOfferIdPostulerRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
-    | '/a-propos'
+    | '/{-$lang}'
     | '/admin'
     | '/admin-login'
-    | '/cgu'
-    | '/confidentialite'
-    | '/consultation'
-    | '/contact'
-    | '/evaluation'
-    | '/mentions-legales'
-    | '/mot-de-passe-oublie'
-    | '/programmes'
-    | '/reinitialiser-mot-de-passe'
     | '/admin/consultations'
     | '/admin/contacts'
     | '/admin/equipe'
     | '/admin/evaluations'
     | '/admin/paiement'
     | '/admin/profil'
+    | '/{-$lang}/a-propos'
+    | '/{-$lang}/cgu'
+    | '/{-$lang}/compte'
+    | '/{-$lang}/confidentialite'
+    | '/{-$lang}/connexion'
+    | '/{-$lang}/consultation'
+    | '/{-$lang}/contact'
+    | '/{-$lang}/employeurs'
+    | '/{-$lang}/evaluation'
+    | '/{-$lang}/inscription'
+    | '/{-$lang}/mentions-legales'
+    | '/{-$lang}/mot-de-passe-oublie'
+    | '/{-$lang}/programmes'
+    | '/{-$lang}/reinitialiser-mot-de-passe'
     | '/admin/'
+    | '/{-$lang}/'
+    | '/{-$lang}/offres/$offerId'
+    | '/{-$lang}/pays/$countrySlug'
+    | '/{-$lang}/offres/'
+    | '/{-$lang}/pays/'
+    | '/{-$lang}/offres/$offerId/postuler'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
-    | '/a-propos'
     | '/admin-login'
-    | '/cgu'
-    | '/confidentialite'
-    | '/consultation'
-    | '/contact'
-    | '/evaluation'
-    | '/mentions-legales'
-    | '/mot-de-passe-oublie'
-    | '/programmes'
-    | '/reinitialiser-mot-de-passe'
     | '/admin/consultations'
     | '/admin/contacts'
     | '/admin/equipe'
     | '/admin/evaluations'
     | '/admin/paiement'
     | '/admin/profil'
+    | '/{-$lang}/a-propos'
+    | '/{-$lang}/cgu'
+    | '/{-$lang}/compte'
+    | '/{-$lang}/confidentialite'
+    | '/{-$lang}/connexion'
+    | '/{-$lang}/consultation'
+    | '/{-$lang}/contact'
+    | '/{-$lang}/employeurs'
+    | '/{-$lang}/evaluation'
+    | '/{-$lang}/inscription'
+    | '/{-$lang}/mentions-legales'
+    | '/{-$lang}/mot-de-passe-oublie'
+    | '/{-$lang}/programmes'
+    | '/{-$lang}/reinitialiser-mot-de-passe'
     | '/admin'
+    | '/{-$lang}'
+    | '/{-$lang}/offres/$offerId'
+    | '/{-$lang}/pays/$countrySlug'
+    | '/{-$lang}/offres'
+    | '/{-$lang}/pays'
+    | '/{-$lang}/offres/$offerId/postuler'
   id:
     | '__root__'
-    | '/'
-    | '/a-propos'
+    | '/{-$lang}'
     | '/admin'
     | '/admin-login'
-    | '/cgu'
-    | '/confidentialite'
-    | '/consultation'
-    | '/contact'
-    | '/evaluation'
-    | '/mentions-legales'
-    | '/mot-de-passe-oublie'
-    | '/programmes'
-    | '/reinitialiser-mot-de-passe'
     | '/admin/consultations'
     | '/admin/contacts'
     | '/admin/equipe'
     | '/admin/evaluations'
     | '/admin/paiement'
     | '/admin/profil'
+    | '/{-$lang}/a-propos'
+    | '/{-$lang}/cgu'
+    | '/{-$lang}/compte'
+    | '/{-$lang}/confidentialite'
+    | '/{-$lang}/connexion'
+    | '/{-$lang}/consultation'
+    | '/{-$lang}/contact'
+    | '/{-$lang}/employeurs'
+    | '/{-$lang}/evaluation'
+    | '/{-$lang}/inscription'
+    | '/{-$lang}/mentions-legales'
+    | '/{-$lang}/mot-de-passe-oublie'
+    | '/{-$lang}/programmes'
+    | '/{-$lang}/reinitialiser-mot-de-passe'
     | '/admin/'
+    | '/{-$lang}/'
+    | '/{-$lang}/offres/$offerId'
+    | '/{-$lang}/pays/$countrySlug'
+    | '/{-$lang}/offres/'
+    | '/{-$lang}/pays/'
+    | '/{-$lang}/offres/$offerId_/postuler'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  AProposRoute: typeof AProposRoute
+  Char123LangChar125RouteRoute: typeof Char123LangChar125RouteRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
   AdminLoginRoute: typeof AdminLoginRoute
-  CguRoute: typeof CguRoute
-  ConfidentialiteRoute: typeof ConfidentialiteRoute
-  ConsultationRoute: typeof ConsultationRoute
-  ContactRoute: typeof ContactRoute
-  EvaluationRoute: typeof EvaluationRoute
-  MentionsLegalesRoute: typeof MentionsLegalesRoute
-  MotDePasseOublieRoute: typeof MotDePasseOublieRoute
-  ProgrammesRoute: typeof ProgrammesRoute
-  ReinitialiserMotDePasseRoute: typeof ReinitialiserMotDePasseRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/reinitialiser-mot-de-passe': {
-      id: '/reinitialiser-mot-de-passe'
-      path: '/reinitialiser-mot-de-passe'
-      fullPath: '/reinitialiser-mot-de-passe'
-      preLoaderRoute: typeof ReinitialiserMotDePasseRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/programmes': {
-      id: '/programmes'
-      path: '/programmes'
-      fullPath: '/programmes'
-      preLoaderRoute: typeof ProgrammesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mot-de-passe-oublie': {
-      id: '/mot-de-passe-oublie'
-      path: '/mot-de-passe-oublie'
-      fullPath: '/mot-de-passe-oublie'
-      preLoaderRoute: typeof MotDePasseOublieRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mentions-legales': {
-      id: '/mentions-legales'
-      path: '/mentions-legales'
-      fullPath: '/mentions-legales'
-      preLoaderRoute: typeof MentionsLegalesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/evaluation': {
-      id: '/evaluation'
-      path: '/evaluation'
-      fullPath: '/evaluation'
-      preLoaderRoute: typeof EvaluationRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/consultation': {
-      id: '/consultation'
-      path: '/consultation'
-      fullPath: '/consultation'
-      preLoaderRoute: typeof ConsultationRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/confidentialite': {
-      id: '/confidentialite'
-      path: '/confidentialite'
-      fullPath: '/confidentialite'
-      preLoaderRoute: typeof ConfidentialiteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cgu': {
-      id: '/cgu'
-      path: '/cgu'
-      fullPath: '/cgu'
-      preLoaderRoute: typeof CguRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/admin-login': {
       id: '/admin-login'
       path: '/admin-login'
@@ -360,19 +423,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/a-propos': {
-      id: '/a-propos'
-      path: '/a-propos'
-      fullPath: '/a-propos'
-      preLoaderRoute: typeof AProposRouteImport
+    '/{-$lang}': {
+      id: '/{-$lang}'
+      path: '/{-$lang}'
+      fullPath: '/{-$lang}'
+      preLoaderRoute: typeof Char123LangChar125RouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
+    '/{-$lang}/': {
+      id: '/{-$lang}/'
       path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      fullPath: '/{-$lang}/'
+      preLoaderRoute: typeof Char123LangChar125IndexRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
     }
     '/admin/': {
       id: '/admin/'
@@ -380,6 +443,104 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/{-$lang}/reinitialiser-mot-de-passe': {
+      id: '/{-$lang}/reinitialiser-mot-de-passe'
+      path: '/reinitialiser-mot-de-passe'
+      fullPath: '/{-$lang}/reinitialiser-mot-de-passe'
+      preLoaderRoute: typeof Char123LangChar125ReinitialiserMotDePasseRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
+    }
+    '/{-$lang}/programmes': {
+      id: '/{-$lang}/programmes'
+      path: '/programmes'
+      fullPath: '/{-$lang}/programmes'
+      preLoaderRoute: typeof Char123LangChar125ProgrammesRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
+    }
+    '/{-$lang}/mot-de-passe-oublie': {
+      id: '/{-$lang}/mot-de-passe-oublie'
+      path: '/mot-de-passe-oublie'
+      fullPath: '/{-$lang}/mot-de-passe-oublie'
+      preLoaderRoute: typeof Char123LangChar125MotDePasseOublieRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
+    }
+    '/{-$lang}/mentions-legales': {
+      id: '/{-$lang}/mentions-legales'
+      path: '/mentions-legales'
+      fullPath: '/{-$lang}/mentions-legales'
+      preLoaderRoute: typeof Char123LangChar125MentionsLegalesRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
+    }
+    '/{-$lang}/inscription': {
+      id: '/{-$lang}/inscription'
+      path: '/inscription'
+      fullPath: '/{-$lang}/inscription'
+      preLoaderRoute: typeof Char123LangChar125InscriptionRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
+    }
+    '/{-$lang}/evaluation': {
+      id: '/{-$lang}/evaluation'
+      path: '/evaluation'
+      fullPath: '/{-$lang}/evaluation'
+      preLoaderRoute: typeof Char123LangChar125EvaluationRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
+    }
+    '/{-$lang}/employeurs': {
+      id: '/{-$lang}/employeurs'
+      path: '/employeurs'
+      fullPath: '/{-$lang}/employeurs'
+      preLoaderRoute: typeof Char123LangChar125EmployeursRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
+    }
+    '/{-$lang}/contact': {
+      id: '/{-$lang}/contact'
+      path: '/contact'
+      fullPath: '/{-$lang}/contact'
+      preLoaderRoute: typeof Char123LangChar125ContactRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
+    }
+    '/{-$lang}/consultation': {
+      id: '/{-$lang}/consultation'
+      path: '/consultation'
+      fullPath: '/{-$lang}/consultation'
+      preLoaderRoute: typeof Char123LangChar125ConsultationRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
+    }
+    '/{-$lang}/connexion': {
+      id: '/{-$lang}/connexion'
+      path: '/connexion'
+      fullPath: '/{-$lang}/connexion'
+      preLoaderRoute: typeof Char123LangChar125ConnexionRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
+    }
+    '/{-$lang}/confidentialite': {
+      id: '/{-$lang}/confidentialite'
+      path: '/confidentialite'
+      fullPath: '/{-$lang}/confidentialite'
+      preLoaderRoute: typeof Char123LangChar125ConfidentialiteRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
+    }
+    '/{-$lang}/compte': {
+      id: '/{-$lang}/compte'
+      path: '/compte'
+      fullPath: '/{-$lang}/compte'
+      preLoaderRoute: typeof Char123LangChar125CompteRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
+    }
+    '/{-$lang}/cgu': {
+      id: '/{-$lang}/cgu'
+      path: '/cgu'
+      fullPath: '/{-$lang}/cgu'
+      preLoaderRoute: typeof Char123LangChar125CguRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
+    }
+    '/{-$lang}/a-propos': {
+      id: '/{-$lang}/a-propos'
+      path: '/a-propos'
+      fullPath: '/{-$lang}/a-propos'
+      preLoaderRoute: typeof Char123LangChar125AProposRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
     }
     '/admin/profil': {
       id: '/admin/profil'
@@ -423,8 +584,101 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminConsultationsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/{-$lang}/pays/': {
+      id: '/{-$lang}/pays/'
+      path: '/pays'
+      fullPath: '/{-$lang}/pays/'
+      preLoaderRoute: typeof Char123LangChar125PaysIndexRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
+    }
+    '/{-$lang}/offres/': {
+      id: '/{-$lang}/offres/'
+      path: '/offres'
+      fullPath: '/{-$lang}/offres/'
+      preLoaderRoute: typeof Char123LangChar125OffresIndexRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
+    }
+    '/{-$lang}/pays/$countrySlug': {
+      id: '/{-$lang}/pays/$countrySlug'
+      path: '/pays/$countrySlug'
+      fullPath: '/{-$lang}/pays/$countrySlug'
+      preLoaderRoute: typeof Char123LangChar125PaysCountrySlugRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
+    }
+    '/{-$lang}/offres/$offerId': {
+      id: '/{-$lang}/offres/$offerId'
+      path: '/offres/$offerId'
+      fullPath: '/{-$lang}/offres/$offerId'
+      preLoaderRoute: typeof Char123LangChar125OffresOfferIdRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
+    }
+    '/{-$lang}/offres/$offerId_/postuler': {
+      id: '/{-$lang}/offres/$offerId_/postuler'
+      path: '/offres/$offerId/postuler'
+      fullPath: '/{-$lang}/offres/$offerId/postuler'
+      preLoaderRoute: typeof Char123LangChar125OffresOfferIdPostulerRouteImport
+      parentRoute: typeof Char123LangChar125RouteRoute
+    }
   }
 }
+
+interface Char123LangChar125RouteRouteChildren {
+  Char123LangChar125AProposRoute: typeof Char123LangChar125AProposRoute
+  Char123LangChar125CguRoute: typeof Char123LangChar125CguRoute
+  Char123LangChar125CompteRoute: typeof Char123LangChar125CompteRoute
+  Char123LangChar125ConfidentialiteRoute: typeof Char123LangChar125ConfidentialiteRoute
+  Char123LangChar125ConnexionRoute: typeof Char123LangChar125ConnexionRoute
+  Char123LangChar125ConsultationRoute: typeof Char123LangChar125ConsultationRoute
+  Char123LangChar125ContactRoute: typeof Char123LangChar125ContactRoute
+  Char123LangChar125EmployeursRoute: typeof Char123LangChar125EmployeursRoute
+  Char123LangChar125EvaluationRoute: typeof Char123LangChar125EvaluationRoute
+  Char123LangChar125InscriptionRoute: typeof Char123LangChar125InscriptionRoute
+  Char123LangChar125MentionsLegalesRoute: typeof Char123LangChar125MentionsLegalesRoute
+  Char123LangChar125MotDePasseOublieRoute: typeof Char123LangChar125MotDePasseOublieRoute
+  Char123LangChar125ProgrammesRoute: typeof Char123LangChar125ProgrammesRoute
+  Char123LangChar125ReinitialiserMotDePasseRoute: typeof Char123LangChar125ReinitialiserMotDePasseRoute
+  Char123LangChar125IndexRoute: typeof Char123LangChar125IndexRoute
+  Char123LangChar125OffresOfferIdRoute: typeof Char123LangChar125OffresOfferIdRoute
+  Char123LangChar125PaysCountrySlugRoute: typeof Char123LangChar125PaysCountrySlugRoute
+  Char123LangChar125OffresIndexRoute: typeof Char123LangChar125OffresIndexRoute
+  Char123LangChar125PaysIndexRoute: typeof Char123LangChar125PaysIndexRoute
+  Char123LangChar125OffresOfferIdPostulerRoute: typeof Char123LangChar125OffresOfferIdPostulerRoute
+}
+
+const Char123LangChar125RouteRouteChildren: Char123LangChar125RouteRouteChildren =
+  {
+    Char123LangChar125AProposRoute: Char123LangChar125AProposRoute,
+    Char123LangChar125CguRoute: Char123LangChar125CguRoute,
+    Char123LangChar125CompteRoute: Char123LangChar125CompteRoute,
+    Char123LangChar125ConfidentialiteRoute:
+      Char123LangChar125ConfidentialiteRoute,
+    Char123LangChar125ConnexionRoute: Char123LangChar125ConnexionRoute,
+    Char123LangChar125ConsultationRoute: Char123LangChar125ConsultationRoute,
+    Char123LangChar125ContactRoute: Char123LangChar125ContactRoute,
+    Char123LangChar125EmployeursRoute: Char123LangChar125EmployeursRoute,
+    Char123LangChar125EvaluationRoute: Char123LangChar125EvaluationRoute,
+    Char123LangChar125InscriptionRoute: Char123LangChar125InscriptionRoute,
+    Char123LangChar125MentionsLegalesRoute:
+      Char123LangChar125MentionsLegalesRoute,
+    Char123LangChar125MotDePasseOublieRoute:
+      Char123LangChar125MotDePasseOublieRoute,
+    Char123LangChar125ProgrammesRoute: Char123LangChar125ProgrammesRoute,
+    Char123LangChar125ReinitialiserMotDePasseRoute:
+      Char123LangChar125ReinitialiserMotDePasseRoute,
+    Char123LangChar125IndexRoute: Char123LangChar125IndexRoute,
+    Char123LangChar125OffresOfferIdRoute: Char123LangChar125OffresOfferIdRoute,
+    Char123LangChar125PaysCountrySlugRoute:
+      Char123LangChar125PaysCountrySlugRoute,
+    Char123LangChar125OffresIndexRoute: Char123LangChar125OffresIndexRoute,
+    Char123LangChar125PaysIndexRoute: Char123LangChar125PaysIndexRoute,
+    Char123LangChar125OffresOfferIdPostulerRoute:
+      Char123LangChar125OffresOfferIdPostulerRoute,
+  }
+
+const Char123LangChar125RouteRouteWithChildren =
+  Char123LangChar125RouteRoute._addFileChildren(
+    Char123LangChar125RouteRouteChildren,
+  )
 
 interface AdminRouteChildren {
   AdminConsultationsRoute: typeof AdminConsultationsRoute
@@ -449,19 +703,9 @@ const AdminRouteChildren: AdminRouteChildren = {
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  AProposRoute: AProposRoute,
+  Char123LangChar125RouteRoute: Char123LangChar125RouteRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
   AdminLoginRoute: AdminLoginRoute,
-  CguRoute: CguRoute,
-  ConfidentialiteRoute: ConfidentialiteRoute,
-  ConsultationRoute: ConsultationRoute,
-  ContactRoute: ContactRoute,
-  EvaluationRoute: EvaluationRoute,
-  MentionsLegalesRoute: MentionsLegalesRoute,
-  MotDePasseOublieRoute: MotDePasseOublieRoute,
-  ProgrammesRoute: ProgrammesRoute,
-  ReinitialiserMotDePasseRoute: ReinitialiserMotDePasseRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

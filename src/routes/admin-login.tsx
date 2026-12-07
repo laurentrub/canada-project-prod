@@ -91,7 +91,8 @@ function AdminLogin() {
             </button>
 
             <Link
-              to="/mot-de-passe-oublie"
+              to="/{-$lang}/mot-de-passe-oublie"
+              params={{ lang: undefined }}
               className="block text-center text-sm text-muted-foreground hover:text-foreground"
             >
               Mot de passe oublié ?

@@ -8,17 +8,70 @@ const supabase = createClient(
 );
 const resend = new Resend(process.env.RESEND_API_KEY);
 
-function formatDate(iso: string) {
+type Lang = "fr" | "en";
+
+function formatDate(iso: string, lang: Lang = "fr") {
   const [y, m, d] = iso.split("-");
+  if (lang === "en") {
+    const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    return `${months[parseInt(m) - 1]} ${parseInt(d)}, ${y}`;
+  }
   const months = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   return `${parseInt(d)} ${months[parseInt(m) - 1]} ${y}`;
 }
 
-function formatLocalTime(dateIso: string, slot: string, timezone: string | null) {
+// Les champs viennent d'un formulaire public : on les échappe avant de les insérer dans le HTML des emails.
+function esc(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+const CONFIRM = {
+  fr: {
+    subject: (date: string) => `Votre consultation du ${date} — Expat Boost`,
+    title: "Rendez-vous confirmé !",
+    hello: (name: string) => `Bonjour ${name},`,
+    saved: "Votre demande de consultation a bien été enregistrée.",
+    details: "Détails du rendez-vous",
+    date: "Date",
+    timeEst: "Heure (Canada, heure de l'Est)",
+    timeLocal: "Heure dans votre fuseau horaire",
+    format: "Format",
+    video: "Visioconférence",
+    duration: "Durée",
+    price: "Tarif",
+    next: "Le lien de visioconférence et les instructions de paiement vous seront envoyés <strong>avant le rendez-vous</strong>.",
+    reply: "Pour toute question ou modification, répondez directement à cet email.",
+    footer: "Expat Boost — Offres d'emploi et mobilité internationale",
+  },
+  en: {
+    subject: (date: string) => `Your consultation on ${date} — Expat Boost`,
+    title: "Appointment confirmed!",
+    hello: (name: string) => `Hello ${name},`,
+    saved: "Your consultation request has been recorded.",
+    details: "Appointment details",
+    date: "Date",
+    timeEst: "Time (Canada, Eastern Time)",
+    timeLocal: "Time in your time zone",
+    format: "Format",
+    video: "Video call",
+    duration: "Duration",
+    price: "Fee",
+    next: "The video call link and payment instructions will be sent to you <strong>before the appointment</strong>.",
+    reply: "For any question or change, simply reply to this email.",
+    footer: "Expat Boost — Jobs and international mobility",
+  },
+} as const;
+
+function formatLocalTime(dateIso: string, slot: string, timezone: string | null, lang: Lang = "fr") {
   if (!timezone) return null;
   try {
     const utcGuess = new Date(`${dateIso}T${slot}:00-05:00`); // créneaux affichés en heure de l'Est (EST, UTC-5)
-    return new Intl.DateTimeFormat("fr-CA", {
+    return new Intl.DateTimeFormat(lang === "en" ? "en-CA" : "fr-CA", {
       timeZone: timezone,
       weekday: "long",
       day: "numeric",
@@ -34,7 +87,9 @@ function formatLocalTime(dateIso: string, slot: string, timezone: string | null)
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return res.status(405).end();
 
-  const { date, slot, full_name, email, evaluation_id, timezone } = req.body ?? {};
+  const { date, slot, full_name, email, evaluation_id, timezone, lang: rawLang } = req.body ?? {};
+  const lang: Lang = rawLang === "en" ? "en" : "fr";
+  const c = CONFIRM[lang];
   if (!date || !slot || !full_name || !email) {
     return res.status(400).json({ error: "date, slot, full_name et email requis" });
   }
@@ -70,21 +125,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const dateFormatted = formatDate(date);
   const localTime = formatLocalTime(date, slot, timezone);
+  const clientDate = formatDate(date, lang);
+  const clientLocalTime = formatLocalTime(date, slot, timezone, lang);
 
   await Promise.allSettled([
     resend.emails.send({
       from: "Expat Boost <hello@expatboost.com>",
       to: "hello@expatboost.com",
-      subject: `Nouvelle consultation — ${full_name} le ${dateFormatted} à ${slot} (EST)`,
+      subject: `Nouvelle consultation — ${esc(full_name)} le ${dateFormatted} à ${esc(slot)} (EST)`,
       html: `
         <h2>Nouvelle demande de consultation</h2>
         <table style="border-collapse:collapse;width:100%">
-          <tr><td style="padding:6px;font-weight:bold">Nom</td><td style="padding:6px">${full_name}</td></tr>
-          <tr><td style="padding:6px;font-weight:bold">Email</td><td style="padding:6px"><a href="mailto:${email}">${email}</a></td></tr>
+          <tr><td style="padding:6px;font-weight:bold">Nom</td><td style="padding:6px">${esc(full_name)}</td></tr>
+          <tr><td style="padding:6px;font-weight:bold">Email</td><td style="padding:6px"><a href="mailto:${esc(email)}">${esc(email)}</a></td></tr>
           <tr><td style="padding:6px;font-weight:bold">Date</td><td style="padding:6px">${dateFormatted}</td></tr>
-          <tr><td style="padding:6px;font-weight:bold">Créneau (EST)</td><td style="padding:6px">${slot}</td></tr>
-          <tr><td style="padding:6px;font-weight:bold">Fuseau du client</td><td style="padding:6px">${timezone || "Non détecté"}${localTime ? ` — ${localTime}` : ""}</td></tr>
-          ${evaluation_id ? `<tr><td style="padding:6px;font-weight:bold">Évaluation liée</td><td style="padding:6px">${evaluation_id}</td></tr>` : ""}
+          <tr><td style="padding:6px;font-weight:bold">Créneau (EST)</td><td style="padding:6px">${esc(slot)}</td></tr>
+          <tr><td style="padding:6px;font-weight:bold">Fuseau du client</td><td style="padding:6px">${esc(timezone) || "Non détecté"}${localTime ? ` — ${localTime}` : ""}</td></tr>
+          ${evaluation_id ? `<tr><td style="padding:6px;font-weight:bold">Évaluation liée</td><td style="padding:6px">${esc(evaluation_id)}</td></tr>` : ""}
+          <tr><td style="padding:6px;font-weight:bold">Langue</td><td style="padding:6px">${lang.toUpperCase()}</td></tr>
         </table>
         <p>Pensez à envoyer le lien de visioconférence au client avant le rendez-vous.</p>
       `,
@@ -92,27 +150,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     resend.emails.send({
       from: "Expat Boost <hello@expatboost.com>",
       to: email,
-      subject: `Votre consultation du ${dateFormatted} — Expat Boost`,
+      subject: c.subject(clientDate),
       html: `
         <div style="font-family:sans-serif;max-width:560px;margin:0 auto;color:#111">
-          <h1 style="font-size:24px;font-weight:bold">Rendez-vous confirmé !</h1>
-          <p>Bonjour ${full_name},</p>
-          <p>Votre demande de consultation a bien été enregistrée.</p>
+          <h1 style="font-size:24px;font-weight:bold">${c.title}</h1>
+          <p>${c.hello(esc(full_name))}</p>
+          <p>${c.saved}</p>
           <div style="background:#f3f4f6;border-radius:8px;padding:16px;margin:24px 0">
-            <p style="margin:0 0 8px;font-weight:bold">Détails du rendez-vous</p>
+            <p style="margin:0 0 8px;font-weight:bold">${c.details}</p>
             <ul style="margin:0;padding-left:20px;color:#374151;line-height:1.8">
-              <li>Date : <strong>${dateFormatted}</strong></li>
-              <li>Heure (Canada, heure de l'Est) : <strong>${slot} EST</strong></li>
-              ${localTime ? `<li>Heure dans votre fuseau horaire : <strong>${localTime}</strong></li>` : ""}
-              <li>Format : <strong>Visioconférence</strong></li>
-              <li>Durée : <strong>60 minutes</strong></li>
-              <li>Tarif : <strong>150 $ CAD</strong></li>
+              <li>${c.date}${lang === "en" ? ":" : " :"} <strong>${clientDate}</strong></li>
+              <li>${c.timeEst}${lang === "en" ? ":" : " :"} <strong>${esc(slot)} EST</strong></li>
+              ${clientLocalTime ? `<li>${c.timeLocal}${lang === "en" ? ":" : " :"} <strong>${clientLocalTime}</strong></li>` : ""}
+              <li>${c.format}${lang === "en" ? ":" : " :"} <strong>${c.video}</strong></li>
+              <li>${c.duration}${lang === "en" ? ":" : " :"} <strong>60 minutes</strong></li>
+              <li>${c.price}${lang === "en" ? ":" : " :"} <strong>150 $ CAD</strong></li>
             </ul>
           </div>
-          <p>Le lien de visioconférence et les instructions de paiement vous seront envoyés <strong>avant le rendez-vous</strong>.</p>
-          <p>Pour toute question ou modification, répondez directement à cet email.</p>
+          <p>${c.next}</p>
+          <p>${c.reply}</p>
           <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0" />
-          <p style="font-size:13px;color:#6b7280">Expat Boost — Cabinet conseil en immigration canadienne<br/><a href="https://expatboost.com">expatboost.com</a></p>
+          <p style="font-size:13px;color:#6b7280">${c.footer}<br/><a href="https://expatboost.com">expatboost.com</a></p>
         </div>
       `,
     }),
