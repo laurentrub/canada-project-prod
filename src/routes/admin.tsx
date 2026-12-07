@@ -2,7 +2,7 @@ import { createFileRoute, Outlet, Link, useNavigate, useLocation } from "@tansta
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { User } from "@supabase/supabase-js";
-import { LayoutDashboard, ClipboardList, CalendarCheck, Users, LogOut, Wallet, UserCircle } from "lucide-react";
+import { LayoutDashboard, ClipboardList, CalendarCheck, Users, LogOut, Wallet, UserCircle, Briefcase, FileUser } from "lucide-react";
 import { useCurrentRole } from "@/hooks/use-current-role";
 
 export const Route = createFileRoute("/admin")({
@@ -13,6 +13,8 @@ const nav = [
   { to: "/admin/evaluations", label: "Évaluations", icon: ClipboardList, adminOnly: false },
   { to: "/admin/contacts", label: "Contacts", icon: LayoutDashboard, adminOnly: false },
   { to: "/admin/consultations", label: "Consultations", icon: CalendarCheck, adminOnly: false },
+  { to: "/admin/offres", label: "Offres", icon: Briefcase, adminOnly: false },
+  { to: "/admin/candidatures", label: "Candidatures", icon: FileUser, adminOnly: false },
   { to: "/admin/equipe", label: "Équipe", icon: Users, adminOnly: true },
   { to: "/admin/paiement", label: "Paiement", icon: Wallet, adminOnly: true },
   { to: "/admin/profil", label: "Mon profil", icon: UserCircle, adminOnly: false },
@@ -25,7 +27,7 @@ function AdminLayout() {
   const location = useLocation();
   const [user, setUser] = useState<User | null>(null);
   const [checking, setChecking] = useState(true);
-  const { isAdmin, loading: roleLoading } = useCurrentRole();
+  const { role, isAdmin, loading: roleLoading } = useCurrentRole();
 
   useEffect(() => {
     let mounted = true;
@@ -51,6 +53,12 @@ function AdminLayout() {
     };
   }, []);
 
+  // Les comptes candidats sont aussi des comptes Supabase : sans ligne dans team_members,
+  // pas d'accès à l'admin (les données restent de toute façon protégées par RLS).
+  useEffect(() => {
+    if (!checking && !roleLoading && !role) window.location.replace("/compte");
+  }, [checking, roleLoading, role]);
+
   useEffect(() => {
     if (roleLoading || isAdmin) return;
     if (adminOnlyPaths.some((path) => location.pathname.startsWith(path))) {
@@ -63,7 +71,7 @@ function AdminLayout() {
     navigate({ to: "/admin-login" });
   };
 
-  if (checking || roleLoading) {
+  if (checking || roleLoading || !role) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <p className="text-sm text-muted-foreground">Chargement…</p>

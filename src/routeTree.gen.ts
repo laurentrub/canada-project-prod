@@ -30,10 +30,12 @@ import { Route as Char123LangChar125CguRouteImport } from './routes/{-$lang}/cgu
 import { Route as Char123LangChar125AProposRouteImport } from './routes/{-$lang}/a-propos'
 import { Route as AdminProfilRouteImport } from './routes/admin/profil'
 import { Route as AdminPaiementRouteImport } from './routes/admin/paiement'
+import { Route as AdminOffresRouteImport } from './routes/admin/offres'
 import { Route as AdminEvaluationsRouteImport } from './routes/admin/evaluations'
 import { Route as AdminEquipeRouteImport } from './routes/admin/equipe'
 import { Route as AdminContactsRouteImport } from './routes/admin/contacts'
 import { Route as AdminConsultationsRouteImport } from './routes/admin/consultations'
+import { Route as AdminCandidaturesRouteImport } from './routes/admin/candidatures'
 import { Route as Char123LangChar125PaysIndexRouteImport } from './routes/{-$lang}/pays/index'
 import { Route as Char123LangChar125OffresIndexRouteImport } from './routes/{-$lang}/offres/index'
 import { Route as Char123LangChar125PaysCountrySlugRouteImport } from './routes/{-$lang}/pays/$countrySlug'
@@ -158,6 +160,11 @@ const AdminPaiementRoute = AdminPaiementRouteImport.update({
   path: '/paiement',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminOffresRoute = AdminOffresRouteImport.update({
+  id: '/offres',
+  path: '/offres',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminEvaluationsRoute = AdminEvaluationsRouteImport.update({
   id: '/evaluations',
   path: '/evaluations',
@@ -176,6 +183,11 @@ const AdminContactsRoute = AdminContactsRouteImport.update({
 const AdminConsultationsRoute = AdminConsultationsRouteImport.update({
   id: '/consultations',
   path: '/consultations',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCandidaturesRoute = AdminCandidaturesRouteImport.update({
+  id: '/candidatures',
+  path: '/candidatures',
   getParentRoute: () => AdminRoute,
 } as any)
 const Char123LangChar125PaysIndexRoute =
@@ -213,10 +225,12 @@ export interface FileRoutesByFullPath {
   '/{-$lang}': typeof Char123LangChar125RouteRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
   '/admin-login': typeof AdminLoginRoute
+  '/admin/candidatures': typeof AdminCandidaturesRoute
   '/admin/consultations': typeof AdminConsultationsRoute
   '/admin/contacts': typeof AdminContactsRoute
   '/admin/equipe': typeof AdminEquipeRoute
   '/admin/evaluations': typeof AdminEvaluationsRoute
+  '/admin/offres': typeof AdminOffresRoute
   '/admin/paiement': typeof AdminPaiementRoute
   '/admin/profil': typeof AdminProfilRoute
   '/{-$lang}/a-propos': typeof Char123LangChar125AProposRoute
@@ -243,10 +257,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/admin-login': typeof AdminLoginRoute
+  '/admin/candidatures': typeof AdminCandidaturesRoute
   '/admin/consultations': typeof AdminConsultationsRoute
   '/admin/contacts': typeof AdminContactsRoute
   '/admin/equipe': typeof AdminEquipeRoute
   '/admin/evaluations': typeof AdminEvaluationsRoute
+  '/admin/offres': typeof AdminOffresRoute
   '/admin/paiement': typeof AdminPaiementRoute
   '/admin/profil': typeof AdminProfilRoute
   '/{-$lang}/a-propos': typeof Char123LangChar125AProposRoute
@@ -276,10 +292,12 @@ export interface FileRoutesById {
   '/{-$lang}': typeof Char123LangChar125RouteRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
   '/admin-login': typeof AdminLoginRoute
+  '/admin/candidatures': typeof AdminCandidaturesRoute
   '/admin/consultations': typeof AdminConsultationsRoute
   '/admin/contacts': typeof AdminContactsRoute
   '/admin/equipe': typeof AdminEquipeRoute
   '/admin/evaluations': typeof AdminEvaluationsRoute
+  '/admin/offres': typeof AdminOffresRoute
   '/admin/paiement': typeof AdminPaiementRoute
   '/admin/profil': typeof AdminProfilRoute
   '/{-$lang}/a-propos': typeof Char123LangChar125AProposRoute
@@ -310,10 +328,12 @@ export interface FileRouteTypes {
     | '/{-$lang}'
     | '/admin'
     | '/admin-login'
+    | '/admin/candidatures'
     | '/admin/consultations'
     | '/admin/contacts'
     | '/admin/equipe'
     | '/admin/evaluations'
+    | '/admin/offres'
     | '/admin/paiement'
     | '/admin/profil'
     | '/{-$lang}/a-propos'
@@ -340,10 +360,12 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/admin-login'
+    | '/admin/candidatures'
     | '/admin/consultations'
     | '/admin/contacts'
     | '/admin/equipe'
     | '/admin/evaluations'
+    | '/admin/offres'
     | '/admin/paiement'
     | '/admin/profil'
     | '/{-$lang}/a-propos'
@@ -372,10 +394,12 @@ export interface FileRouteTypes {
     | '/{-$lang}'
     | '/admin'
     | '/admin-login'
+    | '/admin/candidatures'
     | '/admin/consultations'
     | '/admin/contacts'
     | '/admin/equipe'
     | '/admin/evaluations'
+    | '/admin/offres'
     | '/admin/paiement'
     | '/admin/profil'
     | '/{-$lang}/a-propos'
@@ -556,6 +580,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPaiementRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/offres': {
+      id: '/admin/offres'
+      path: '/offres'
+      fullPath: '/admin/offres'
+      preLoaderRoute: typeof AdminOffresRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/evaluations': {
       id: '/admin/evaluations'
       path: '/evaluations'
@@ -582,6 +613,13 @@ declare module '@tanstack/react-router' {
       path: '/consultations'
       fullPath: '/admin/consultations'
       preLoaderRoute: typeof AdminConsultationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/candidatures': {
+      id: '/admin/candidatures'
+      path: '/candidatures'
+      fullPath: '/admin/candidatures'
+      preLoaderRoute: typeof AdminCandidaturesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/{-$lang}/pays/': {
@@ -681,20 +719,24 @@ const Char123LangChar125RouteRouteWithChildren =
   )
 
 interface AdminRouteChildren {
+  AdminCandidaturesRoute: typeof AdminCandidaturesRoute
   AdminConsultationsRoute: typeof AdminConsultationsRoute
   AdminContactsRoute: typeof AdminContactsRoute
   AdminEquipeRoute: typeof AdminEquipeRoute
   AdminEvaluationsRoute: typeof AdminEvaluationsRoute
+  AdminOffresRoute: typeof AdminOffresRoute
   AdminPaiementRoute: typeof AdminPaiementRoute
   AdminProfilRoute: typeof AdminProfilRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminCandidaturesRoute: AdminCandidaturesRoute,
   AdminConsultationsRoute: AdminConsultationsRoute,
   AdminContactsRoute: AdminContactsRoute,
   AdminEquipeRoute: AdminEquipeRoute,
   AdminEvaluationsRoute: AdminEvaluationsRoute,
+  AdminOffresRoute: AdminOffresRoute,
   AdminPaiementRoute: AdminPaiementRoute,
   AdminProfilRoute: AdminProfilRoute,
   AdminIndexRoute: AdminIndexRoute,
