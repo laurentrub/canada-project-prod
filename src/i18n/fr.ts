@@ -60,6 +60,7 @@ export const fr = {
       engineering: "Ingénierie",
       hospitality: "Hôtellerie & restauration",
       transport: "Transport & logistique",
+      agriculture: "Agriculture & saisonnier",
     },
     contracts: { permanent: "CDI", fixed: "CDD", seasonal: "Saisonnier" },
     periods: { year: "/ an", month: "/ mois", hour: "/ h" },

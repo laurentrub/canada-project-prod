@@ -16,6 +16,7 @@ export type VisaId =
   | "us-tn"
   | "us-l1"
   | "us-h2b"
+  | "us-h2a"
   | "us-eb3";
 
 export type Visa = {
@@ -169,6 +170,15 @@ export const VISAS: Record<VisaId, Visa> = {
     summary: {
       fr: "Emplois saisonniers non agricoles (hôtellerie, tourisme…), soumis à un plafond annuel.",
       en: "Seasonal non-agricultural jobs (hospitality, tourism…), subject to an annual cap.",
+    },
+    employerSponsored: true,
+  },
+  "us-h2a": {
+    id: "us-h2a",
+    name: { fr: "Visa H-2A (agricole saisonnier)", en: "H-2A visa (seasonal agricultural)" },
+    summary: {
+      fr: "Emplois agricoles temporaires ou saisonniers. Pas de plafond annuel ; l'employeur fournit le logement et le transport.",
+      en: "Temporary or seasonal agricultural jobs. No annual cap; the employer provides housing and transport.",
     },
     employerSponsored: true,
   },

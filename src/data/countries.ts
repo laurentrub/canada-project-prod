@@ -189,7 +189,7 @@ export const COUNTRIES: Country[] = [
       fr: "Les États-Unis offrent des salaires élevés dans la tech, la santé et l'ingénierie, mais l'accès dépend presque toujours d'un parrainage employeur. Plusieurs visas sont plafonnés ou attribués par tirage au sort, et les règles évoluent rapidement.",
       en: "The United States offers high salaries in tech, healthcare and engineering, but access almost always depends on employer sponsorship. Several visas are capped or allocated by lottery, and the rules change quickly.",
     },
-    visas: ["us-h1b", "us-tn", "us-l1", "us-h2b", "us-eb3"],
+    visas: ["us-h1b", "us-tn", "us-l1", "us-h2b", "us-h2a", "us-eb3"],
     tips: {
       fr: [
         "Le statut TN est une voie rapide réservée aux Canadiens et Mexicains.",

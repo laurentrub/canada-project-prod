@@ -60,6 +60,7 @@ export const en: typeof fr = {
       engineering: "Engineering",
       hospitality: "Hospitality",
       transport: "Transport & logistics",
+      agriculture: "Agriculture & seasonal",
     },
     contracts: { permanent: "Permanent", fixed: "Fixed-term", seasonal: "Seasonal" },
     periods: { year: "/ year", month: "/ month", hour: "/ hour" },

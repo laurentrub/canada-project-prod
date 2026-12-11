@@ -9,6 +9,7 @@ export const SECTORS = [
   "engineering",
   "hospitality",
   "transport",
+  "agriculture",
 ] as const;
 export type Sector = (typeof SECTORS)[number];
 
