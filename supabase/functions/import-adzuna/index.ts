@@ -1,5 +1,5 @@
 // Import quotidien d'offres publiques depuis l'API Adzuna (https://developer.adzuna.com).
-// Les offres arrivent en BROUILLON : un admin choisit le visa puis publie (page /admin).
+// Les offres arrivent en BROUILLON avec un visa suggéré : un admin vérifie puis publie (page /admin/offres).
 //
 // Secrets de la fonction (tableau de bord Supabase → Edge Functions → Secrets) : ADZUNA_APP_ID, ADZUNA_APP_KEY.
 // SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement par Supabase.
@@ -8,19 +8,21 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 type Country = "ca" | "us" | "fr" | "be" | "ch" | "de";
+type Sector = "health" | "tech" | "engineering" | "construction" | "hospitality" | "transport";
 
-// Mots-clés orientés « recrutement international » pour chaque pays.
-const COUNTRIES: Record<Country, { currency: string; what: string }> = {
-  ca: { currency: "CAD", what: "LMIA" },
-  us: { currency: "USD", what: "visa sponsorship" },
-  fr: { currency: "EUR", what: "visa" },
-  be: { currency: "EUR", what: "visa sponsorship" },
-  ch: { currency: "CHF", what: "relocation" },
-  de: { currency: "EUR", what: "visa sponsorship" },
+// Expressions exactes (what_phrase) cherchées dans chaque pays : une offre doit parler
+// explicitement de visa, de permis de travail ou de relocalisation.
+const COUNTRIES: Record<Country, { currency: string; phrases: string[] }> = {
+  ca: { currency: "CAD", phrases: ["LMIA", "visa sponsorship", "work permit"] },
+  us: { currency: "USD", phrases: ["visa sponsorship", "H1B", "H-2B"] },
+  fr: { currency: "EUR", phrases: ["visa sponsorship", "relocation package", "permis de travail"] },
+  be: { currency: "EUR", phrases: ["visa sponsorship", "relocation package"] },
+  ch: { currency: "CHF", phrases: ["visa sponsorship", "relocation package", "work permit"] },
+  de: { currency: "EUR", phrases: ["visa sponsorship", "relocation package", "Blue Card"] },
 };
 
-// Catégories Adzuna → secteurs du site.
-const CATEGORIES: Record<string, string> = {
+// Catégories Adzuna → secteurs du site. Les autres catégories sont ignorées.
+const CATEGORIES: Record<string, Sector> = {
   "healthcare-nursing-jobs": "health",
   "it-jobs": "tech",
   "engineering-jobs": "engineering",
@@ -29,7 +31,37 @@ const CATEGORIES: Record<string, string> = {
   "logistics-warehouse-jobs": "transport",
 };
 
-const RESULTS_PER_CALL = 20;
+// Même logique que la migration 20261211000002 (nettoyage des offres déjà importées) : à garder synchronisées.
+const POSITIVE =
+  /visa sponsor|sponsor(ship|ed)? (a |your )?visa|work visa|visa (support|assistance)|visa de travail|visum|sponsorship|lmia|eimt|h-?1b|h-?2b|relocat|work permit|permis de travail|blue card|carte bleue|blaue karte|parrainage|arbeitserlaubnis/i;
+const NEGATIVE =
+  /no (visa )?sponsorship|(not|unable to|cannot|can not|will not|won't|does not|do not|never) (be able to )?(offer |provide |require )?(visa |immigration )?sponsor|without (the need for |requiring )?(visa |immigration )?sponsorship|not eligible for (visa )?sponsorship|sponsorship (is )?not (available|offered|provided)|now or in the future|authori[sz]ed to work in the (us|u\.s\.|united states) without|no relocation/i;
+const SPONSOR = /sponsor|lmia|eimt|h-?1b|h-?2b|parrainage/i;
+
+function suggestVisa(country: Country, sector: Sector, text: string): string {
+  const skilled = sector === "tech" || sector === "engineering";
+  switch (country) {
+    case "ca":
+      return /francophone/i.test(text) ? "ca-francophone" : "ca-lmia";
+    case "fr":
+      return skilled ? "fr-talent" : "fr-salarie";
+    case "be":
+      return skilled ? "eu-bluecard" : "be-single";
+    case "ch":
+      return "ch-permit";
+    case "de":
+      return skilled || /blue card|blaue karte/i.test(text) ? "eu-bluecard" : "de-skilled";
+    case "us":
+      if (/h-?2b/i.test(text)) return "us-h2b";
+      if (/h-?1b/i.test(text)) return "us-h1b";
+      if (/\btn (visa|status)/i.test(text)) return "us-tn";
+      if (/eb-?3|green card/i.test(text) || sector === "health") return "us-eb3";
+      return "us-h1b";
+  }
+}
+
+const RESULTS_PER_PAGE = 50;
+const PAGES = 2;
 const MAX_AGE_DAYS = 30;
 const ARCHIVE_AFTER_DAYS = 45;
 
@@ -39,6 +71,7 @@ type AdzunaJob = {
   description: string;
   redirect_url: string;
   created: string;
+  category?: { tag?: string };
   company?: { display_name?: string };
   location?: { display_name?: string };
   salary_min?: number;
@@ -54,9 +87,10 @@ const stripHtml = (s: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-function toRow(job: AdzunaJob, country: Country, sector: string) {
+function toRow(job: AdzunaJob, country: Country, sector: Sector) {
   const title = stripHtml(job.title).slice(0, 200);
   const summary = stripHtml(job.description).slice(0, 1000);
+  const text = `${title} ${summary}`;
   const employer = job.company?.display_name?.trim() || "—";
   // Les salaires « prédits » par Adzuna sont des estimations : on ne les affiche pas.
   const hasSalary = job.salary_is_predicted !== "1" && typeof job.salary_min === "number";
@@ -78,6 +112,8 @@ function toRow(job: AdzunaJob, country: Country, sector: string) {
     salary_period: hasSalary ? "year" : null,
     summary_fr: summary,
     summary_en: summary,
+    visa: suggestVisa(country, sector, text),
+    sponsorship: SPONSOR.test(text),
     posted_at: job.created.slice(0, 10),
     source_type: "aggregated",
     source_name: "Adzuna",
@@ -87,6 +123,7 @@ function toRow(job: AdzunaJob, country: Country, sector: string) {
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
+
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
   });
@@ -99,43 +136,57 @@ Deno.serve(async (req) => {
   const appKey = Deno.env.get("ADZUNA_APP_KEY");
   if (!appId || !appKey) return new Response("Missing Adzuna credentials", { status: 500 });
 
-  const report: Record<string, number> = {};
+  const imported: Record<string, number> = {};
   const errors: string[] = [];
+  let rejected = 0;
 
   for (const country of Object.keys(COUNTRIES) as Country[]) {
-    for (const [category, sector] of Object.entries(CATEGORIES)) {
-      const url = new URL(`https://api.adzuna.com/v1/api/jobs/${country}/search/1`);
-      url.searchParams.set("app_id", appId);
-      url.searchParams.set("app_key", appKey);
-      url.searchParams.set("results_per_page", String(RESULTS_PER_CALL));
-      url.searchParams.set("what", COUNTRIES[country].what);
-      url.searchParams.set("category", category);
-      url.searchParams.set("max_days_old", String(MAX_AGE_DAYS));
-      url.searchParams.set("content-type", "application/json");
-
-      try {
-        const res = await fetch(url);
-        if (!res.ok) {
-          errors.push(`${country}/${category}: HTTP ${res.status}`);
-          continue;
+    const rows = new Map<string, ReturnType<typeof toRow>>();
+    for (const phrase of COUNTRIES[country].phrases) {
+      for (let page = 1; page <= PAGES; page++) {
+        const url = new URL(`https://api.adzuna.com/v1/api/jobs/${country}/search/${page}`);
+        url.searchParams.set("app_id", appId);
+        url.searchParams.set("app_key", appKey);
+        url.searchParams.set("results_per_page", String(RESULTS_PER_PAGE));
+        url.searchParams.set("what_phrase", phrase);
+        url.searchParams.set("max_days_old", String(MAX_AGE_DAYS));
+        url.searchParams.set("content-type", "application/json");
+        try {
+          const res = await fetch(url);
+          if (!res.ok) {
+            errors.push(`${country}/"${phrase}" p${page}: HTTP ${res.status}`);
+            break;
+          }
+          const { results = [] } = (await res.json()) as { results?: AdzunaJob[] };
+          for (const job of results) {
+            const sector = CATEGORIES[job.category?.tag ?? ""];
+            const text = `${stripHtml(job.title)} ${stripHtml(job.description)}`;
+            if (!sector || !POSITIVE.test(text) || NEGATIVE.test(text)) {
+              rejected++;
+              continue;
+            }
+            const row = toRow(job, country, sector);
+            rows.set(row.external_id, row);
+          }
+          if (results.length < RESULTS_PER_PAGE) break;
+        } catch (e) {
+          errors.push(`${country}/"${phrase}" p${page}: ${(e as Error).message}`);
+          break;
         }
-        const { results = [] } = (await res.json()) as { results?: AdzunaJob[] };
-        if (results.length === 0) continue;
-        // ignoreDuplicates : une offre déjà importée (et peut-être modifiée par un admin) n'est jamais écrasée.
-        // .select() renvoie seulement les lignes réellement insérées (les doublons sont ignorés).
-        const { data, error } = await supabase
-          .from("offers")
-          .upsert(results.map((j) => toRow(j, country, sector)), {
-            onConflict: "external_id",
-            ignoreDuplicates: true,
-          })
-          .select("id");
-        if (error) errors.push(`${country}/${category}: ${error.message}`);
-        else report[`${country}/${sector}`] = data?.length ?? 0;
-      } catch (e) {
-        errors.push(`${country}/${category}: ${(e as Error).message}`);
       }
     }
+    if (rows.size === 0) {
+      imported[country] = 0;
+      continue;
+    }
+    // ignoreDuplicates : une offre déjà importée (et peut-être modifiée par un admin) n'est jamais écrasée.
+    // .select() renvoie seulement les lignes réellement insérées.
+    const { data, error } = await supabase
+      .from("offers")
+      .upsert([...rows.values()], { onConflict: "external_id", ignoreDuplicates: true })
+      .select("id");
+    if (error) errors.push(`${country}: ${error.message}`);
+    else imported[country] = data?.length ?? 0;
   }
 
   // Archive les offres importées trop anciennes.
@@ -147,5 +198,5 @@ Deno.serve(async (req) => {
     .neq("status", "archived")
     .lt("posted_at", cutoff);
 
-  return Response.json({ imported: report, archived: archived ?? 0, errors });
+  return Response.json({ imported, rejected, archived: archived ?? 0, errors });
 });
