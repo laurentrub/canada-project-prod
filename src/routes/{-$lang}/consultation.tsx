@@ -4,6 +4,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Clock, User, Video, CreditCard, CheckCircle2 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import { getT, langFromParam, useLang, useT } from "@/lib/i18n";
+import { worldCountries } from "@/data/world-countries";
 
 export const Route = createFileRoute("/{-$lang}/consultation")({
   validateSearch: (search: Record<string, unknown>): { evaluation?: string } => ({
@@ -46,6 +47,28 @@ function localTimeLabel(date: Date, slot: string, timezone: string, locale: stri
   }
 }
 
+function formatMoney(amount: number, currency: string, locale: string) {
+  try {
+    return new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency,
+      maximumFractionDigits: currency === "XOF" || currency === "XAF" ? 0 : 2,
+    }).format(amount);
+  } catch {
+    return `${amount} ${currency}`;
+  }
+}
+
+// Pays deviné depuis la langue du navigateur (ex. fr-SN → SN), modifiable par le candidat.
+function guessCountry() {
+  try {
+    const region = new Intl.Locale(navigator.language).maximize().region;
+    return region && /^[A-Z]{2}$/.test(region) ? region : "";
+  } catch {
+    return "";
+  }
+}
+
 function Consultation() {
   const { evaluation } = Route.useSearch();
   const lang = useLang();
@@ -68,18 +91,24 @@ function Consultation() {
   const [confirmed, setConfirmed] = useState(false);
   const [bookingError, setBookingError] = useState("");
   const [booking, setBooking] = useState(false);
+  const [country, setCountry] = useState("");
+  const countries = useMemo(() => worldCountries(lang), [lang]);
   const [payment, setPayment] = useState<{
     amount: number;
     currency: string;
-    xof_rate: number;
+    local: { currency: string; rate: number } | null;
   } | null>(null);
 
   useEffect(() => {
-    fetch("/api/public-preview")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => setPayment(data))
-      .catch(() => {});
+    setCountry((current) => current || guessCountry());
   }, []);
+
+  useEffect(() => {
+    fetch(`/api/public-preview${country ? `?country=${country}` : ""}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => data && setPayment(data))
+      .catch(() => {});
+  }, [country]);
 
   useEffect(() => {
     if (!evaluation) return;
@@ -130,13 +159,11 @@ function Consultation() {
     );
   }
 
-  const priceLabel = payment
-    ? `${payment.amount} $ ${payment.currency}${
-        payment.currency === "CAD" && payment.xof_rate
-          ? ` (≈ ${Math.round(payment.amount * payment.xof_rate).toLocaleString("fr-FR")} F CFA)`
-          : ""
-      }`
-    : "150 $ CAD";
+  const price = payment ? formatMoney(payment.amount, payment.currency, locale) : "…";
+  const priceLabel =
+    payment?.local
+      ? `${price} (≈ ${formatMoney(Math.round(payment.amount * payment.local.rate), payment.local.currency, locale)})`
+      : price;
 
   return (
     <div>
@@ -230,6 +257,7 @@ function Consultation() {
                     email,
                     evaluation_id: evaluation || null,
                     timezone,
+                    country,
                     lang,
                   }),
                 });
@@ -268,6 +296,25 @@ function Consultation() {
                   className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
                 />
               </div>
+              <div>
+                <label className="text-sm font-medium" htmlFor="consultation-country">
+                  {c.country}
+                </label>
+                <select
+                  id="consultation-country"
+                  required
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                >
+                  <option value="">{c.countryPlaceholder}</option>
+                  {countries.map((k) => (
+                    <option key={k.code} value={k.code}>
+                      {k.flag} {k.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
               {bookingError && (
                 <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
                   {bookingError}
@@ -278,7 +325,7 @@ function Consultation() {
                 disabled={booking}
                 className="w-full rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-elegant)] transition-transform hover:scale-[1.01] disabled:opacity-50"
               >
-                {booking ? c.sending : c.confirm(payment ? payment.amount : 150)}
+                {booking ? c.sending : c.confirm(price)}
               </button>
               <p className="text-center text-xs text-muted-foreground">{c.paymentNote}</p>
             </form>

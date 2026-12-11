@@ -87,7 +87,10 @@ function formatLocalTime(dateIso: string, slot: string, timezone: string | null,
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return res.status(405).end();
 
-  const { date, slot, full_name, email, evaluation_id, timezone, lang: rawLang } = req.body ?? {};
+  const { date, slot, full_name, email, evaluation_id, timezone, country: rawCountry, lang: rawLang } =
+    req.body ?? {};
+  const country =
+    typeof rawCountry === "string" && /^[A-Za-z]{2}$/.test(rawCountry) ? rawCountry.toUpperCase() : null;
   const lang: Lang = rawLang === "en" ? "en" : "fr";
   const c = CONFIRM[lang];
   if (!date || !slot || !full_name || !email) {
@@ -116,12 +119,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     email,
     evaluation_id: evaluation_id || null,
     timezone: timezone || null,
+    country,
+    lang,
   });
 
   if (dbError) {
     console.error("Supabase error:", dbError);
     return res.status(500).json({ error: "Database error" });
   }
+
+  const { data: settings } = await supabase
+    .from("payment_settings")
+    .select("amount, currency")
+    .eq("id", 1)
+    .single();
+  const price = settings
+    ? new Intl.NumberFormat(lang === "en" ? "en-CA" : "fr-FR", {
+        style: "currency",
+        currency: settings.currency,
+        maximumFractionDigits: 2,
+      }).format(Number(settings.amount))
+    : "—";
 
   const dateFormatted = formatDate(date);
   const localTime = formatLocalTime(date, slot, timezone);
@@ -142,6 +160,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           <tr><td style="padding:6px;font-weight:bold">Créneau (EST)</td><td style="padding:6px">${esc(slot)}</td></tr>
           <tr><td style="padding:6px;font-weight:bold">Fuseau du client</td><td style="padding:6px">${esc(timezone) || "Non détecté"}${localTime ? ` — ${localTime}` : ""}</td></tr>
           ${evaluation_id ? `<tr><td style="padding:6px;font-weight:bold">Évaluation liée</td><td style="padding:6px">${esc(evaluation_id)}</td></tr>` : ""}
+          <tr><td style="padding:6px;font-weight:bold">Pays de résidence</td><td style="padding:6px">${country ?? "Non indiqué"}</td></tr>
           <tr><td style="padding:6px;font-weight:bold">Langue</td><td style="padding:6px">${lang.toUpperCase()}</td></tr>
         </table>
         <p>Pensez à envoyer le lien de visioconférence au client avant le rendez-vous.</p>
@@ -164,7 +183,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
               ${clientLocalTime ? `<li>${c.timeLocal}${lang === "en" ? ":" : " :"} <strong>${clientLocalTime}</strong></li>` : ""}
               <li>${c.format}${lang === "en" ? ":" : " :"} <strong>${c.video}</strong></li>
               <li>${c.duration}${lang === "en" ? ":" : " :"} <strong>60 minutes</strong></li>
-              <li>${c.price}${lang === "en" ? ":" : " :"} <strong>150 $ CAD</strong></li>
+              <li>${c.price}${lang === "en" ? ":" : " :"} <strong>${price}</strong></li>
             </ul>
           </div>
           <p>${c.next}</p>

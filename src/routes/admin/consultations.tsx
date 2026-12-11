@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { authFetch } from "@/lib/auth-fetch";
+import { countryFlag, countryName } from "@/data/world-countries";
 import { Send, CheckCircle2, AlertCircle } from "lucide-react";
 
 type Consultation = {
@@ -12,6 +14,8 @@ type Consultation = {
   email: string;
   status: string;
   payment_email_sent_at: string | null;
+  country: string | null;
+  lang: string | null;
 };
 
 export const Route = createFileRoute("/admin/consultations")({
@@ -38,6 +42,7 @@ function AdminConsultations() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [sending, setSending] = useState<string | null>(null);
   const [sendResult, setSendResult] = useState<Record<string, "ok" | "error">>({});
+  const [sendMessage, setSendMessage] = useState<Record<string, string>>({});
 
   const fetchRows = async () => {
     const { data } = await supabase
@@ -56,11 +61,16 @@ function AdminConsultations() {
   const sendPaymentEmail = async (id: string) => {
     setSending(id);
     try {
-      const res = await fetch("/api/send-payment", {
+      const res = await authFetch("/api/send-payment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ consultation_id: id }),
       });
+      const body = await res.json().catch(() => ({}));
+      setSendMessage((prev) => ({
+        ...prev,
+        [id]: res.ok ? `Envoyé avec : ${body.method ?? "moyen de paiement"}` : (body.error ?? "Échec de l'envoi"),
+      }));
       if (res.ok) {
         setSendResult((prev) => ({ ...prev, [id]: "ok" }));
         setRows((prev) =>
@@ -102,6 +112,7 @@ function AdminConsultations() {
                   <p className="font-medium">{r.full_name}</p>
                   <p className="text-xs text-muted-foreground">
                     {new Date(r.date).toLocaleDateString("fr-CA", { weekday: "short", day: "numeric", month: "short" })} · {r.slot} EST · {r.email}
+                    {r.country && ` · ${countryFlag(r.country)} ${countryName(r.country)}`}
                   </p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
@@ -130,6 +141,12 @@ function AdminConsultations() {
                   <p><span className="font-medium text-foreground">Email :</span> {r.email}</p>
                   <p><span className="font-medium text-foreground">Date :</span> {new Date(r.date).toLocaleDateString("fr-CA", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
                   <p><span className="font-medium text-foreground">Créneau :</span> {r.slot} EST</p>
+                  <p>
+                    <span className="font-medium text-foreground">Pays de résidence :</span>{" "}
+                    {r.country ? `${countryFlag(r.country)} ${countryName(r.country)}` : "non indiqué (moyen de paiement par défaut)"}
+                    {" · "}
+                    <span className="font-medium text-foreground">Langue :</span> {(r.lang ?? "fr").toUpperCase()}
+                  </p>
                   <p><span className="font-medium text-foreground">Soumis le :</span> {new Date(r.created_at).toLocaleDateString("fr-CA")}</p>
 
                   {r.payment_email_sent_at && (
@@ -163,6 +180,11 @@ function AdminConsultations() {
                       )}
                     </button>
                   </div>
+                  {sendMessage[r.id] && (
+                    <p className={`text-xs ${sendResult[r.id] === "ok" ? "text-green-700" : "text-destructive"}`}>
+                      {sendMessage[r.id]}
+                    </p>
+                  )}
                 </div>
               )}
             </div>
