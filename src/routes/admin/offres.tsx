@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Loader2, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { COUNTRIES, COUNTRY_BY_CODE, type CountryCode } from "@/data/countries";
 import { VISAS, type VisaId } from "@/data/visas";
@@ -45,6 +45,15 @@ const chunks = <T,>(list: T[]) =>
     list.slice(i * CHUNK, (i + 1) * CHUNK),
   );
 
+type ImportReport = {
+  imported?: Record<string, number>;
+  rejected?: number;
+  archived?: number;
+  errors?: string[];
+};
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 function AdminOffres() {
   const [tab, setTab] = useState<OfferStatus>("draft");
   const [country, setCountry] = useState<CountryCode | "">("");
@@ -59,6 +68,8 @@ function AdminOffres() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [report, setReport] = useState<ImportReport | null>(null);
 
   const load = useCallback(async () => {
     let query = supabase
@@ -182,17 +193,86 @@ function AdminOffres() {
     return [...ids];
   }, [selectedRows]);
 
+  // Lance l'import Adzuna puis attend sa réponse (jusqu'à ~2 min).
+  const runImport = async () => {
+    setImporting(true);
+    setReport(null);
+    setError("");
+    setNotice("");
+    try {
+      const { data: requestId, error: startError } = await supabase.rpc("trigger_adzuna_import");
+      if (startError) throw startError;
+      for (let i = 0; i < 45; i++) {
+        await wait(3000);
+        const { data, error: resultError } = await supabase.rpc("adzuna_import_result", {
+          request_id: requestId,
+        });
+        if (resultError) throw resultError;
+        const res = (data as { status_code: number | null; content: string | null; timed_out: boolean | null; error_msg: string | null }[])?.[0];
+        if (!res) continue;
+        if (res.timed_out || res.error_msg) throw new Error(res.error_msg || "délai dépassé");
+        if (res.status_code !== 200) throw new Error(`réponse ${res.status_code}`);
+        setReport(JSON.parse(res.content ?? "{}") as ImportReport);
+        load();
+        return;
+      }
+      throw new Error("toujours en cours : revenez dans quelques minutes");
+    } catch (e) {
+      setError(`Import : ${(e as Error).message}`);
+    } finally {
+      setImporting(false);
+    }
+  };
+
   const current = TABS.find((t) => t.status === tab)!;
 
   return (
     <div className="p-6 md:p-8">
-      <div className="mb-6">
-        <h1 className="font-display text-2xl font-bold">Offres d'emploi</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Une offre ne peut être publiée qu'avec un visa renseigné. Le visa des offres importées est
-          pré-rempli (suggestion) : vérifiez l'annonce d'origine avant de publier.
-        </p>
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div className="max-w-2xl">
+          <h1 className="font-display text-2xl font-bold">Offres d'emploi</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Une offre ne peut être publiée qu'avec un visa renseigné. Le visa des offres importées
+            est pré-rempli (suggestion) : vérifiez l'annonce d'origine avant de publier. L'import
+            Adzuna se lance automatiquement chaque jour à 05:00 UTC.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={runImport}
+          disabled={importing}
+          className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted disabled:opacity-60"
+        >
+          {importing ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <RefreshCw className="h-4 w-4" />
+          )}
+          {importing ? "Import en cours… (1 à 2 min)" : "Lancer l'import maintenant"}
+        </button>
       </div>
+
+      {report && (
+        <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-900">
+          <p className="font-semibold">
+            Import terminé :{" "}
+            {Object.values(report.imported ?? {}).reduce((a, b) => a + b, 0)} nouvelle(s)
+            offre(s) à valider
+          </p>
+          <p className="mt-1">
+            {Object.entries(report.imported ?? {})
+              .map(([code, n]) => `${COUNTRY_BY_CODE[code as CountryCode]?.flag ?? code} ${n}`)
+              .join(" · ")}
+          </p>
+          <p className="mt-1 text-green-800">
+            {report.rejected ?? 0} annonce(s) écartée(s) par le filtre visa ·{" "}
+            {report.archived ?? 0} offre(s) ancienne(s) archivée(s)
+          </p>
+          {!!report.errors?.length && (
+            <p className="mt-1 text-destructive">Erreurs : {report.errors.join(" ; ")}</p>
+          )}
+        </div>
+      )}
 
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-border">
         <div className="flex flex-wrap gap-2">
