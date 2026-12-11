@@ -122,15 +122,16 @@ Deno.serve(async (req) => {
         const { results = [] } = (await res.json()) as { results?: AdzunaJob[] };
         if (results.length === 0) continue;
         // ignoreDuplicates : une offre déjà importée (et peut-être modifiée par un admin) n'est jamais écrasée.
-        const { error, count } = await supabase
+        // .select() renvoie seulement les lignes réellement insérées (les doublons sont ignorés).
+        const { data, error } = await supabase
           .from("offers")
           .upsert(results.map((j) => toRow(j, country, sector)), {
             onConflict: "external_id",
             ignoreDuplicates: true,
-            count: "exact",
-          });
+          })
+          .select("id");
         if (error) errors.push(`${country}/${category}: ${error.message}`);
-        else report[`${country}/${sector}`] = count ?? 0;
+        else report[`${country}/${sector}`] = data?.length ?? 0;
       } catch (e) {
         errors.push(`${country}/${category}: ${(e as Error).message}`);
       }
